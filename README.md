@@ -7,7 +7,7 @@
 | URL / Repository | https://github.com/TaskBeacon/T000077-prospective-memory-task |
 | Short Description | Event-based focal versus nonfocal prospective-memory task embedded in lexical decision |
 | Created By | TaskBeacon |
-| Date Updated | 2026-07-27 |
+| Date Updated | 2026-12-13 |
 | PsyFlow Version | local TaskBeacon checkout |
 | PsychoPy Version | environment-managed |
 | Modality | behavior |
@@ -164,3 +164,9 @@ Selected sources:
   *Memory & Cognition, 36*, 716-724. https://doi.org/10.3758/MC.36.4.716
 - McDaniel, M. A., Umanath, S., Einstein, G. O., & Waldum, E. R. (2015).
   *Frontiers in Human Neuroscience, 9*, 392. https://doi.org/10.3389/fnhum.2015.00392
+
+## Audit notes (2026-12-13)
+
+The export contains ten practice trials and three blocks of 105 trials. Short tests use six practice trials and three blocks of 16. trial_index is zero-based and trial_index_in_block is one-based. A slash on a target counts as pm_hit independently of the lexical decision. pm_completed additionally requires SPACE. continue_timed_out is missing when the slash was not pressed. Short-test sampling matches Python even for sparse samples.
+
+Each trial includes subject_id and run_mode. Instruction and summary screens are excluded. Use the tests in this repository to verify scoring and scheduling.

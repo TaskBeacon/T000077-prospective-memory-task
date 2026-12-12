@@ -53,6 +53,8 @@ def run_trial(
     block_name = str(block_id or plan.block_type)
     factors = plan.to_dict()
     data = {
+        "subject_id": settings.subject_id,
+        "run_mode": settings.run_mode,
         "trial_id": trial_id,
         "phase": "prospective_memory",
         "block_id": block_name,
@@ -118,6 +120,7 @@ def run_trial(
     ).to_dict(data)
     waiting_response = waiting.get_state("response", None)
 
+    advance = None
     if waiting_response == "slash":
         continuation = StimUnit(
             "continue", win, kb, runtime=trigger_runtime
@@ -142,15 +145,23 @@ def run_trial(
             terminate_on_response=True,
         ).to_dict(data)
 
+        advance = continuation.get_state("response", None)
+
     pm_hit = bool(pm_required and waiting_response == "slash")
     pm_miss = bool(pm_required and waiting_response != "slash")
     pm_false_alarm = bool(not pm_required and waiting_response == "slash")
     data.update(
+        lexical_timed_out=lexical_response is None,
+        waiting_timed_out=waiting_response is None,
+        continue_required=waiting_response == "slash",
+        continue_response_key=str(advance or ""),
+        continue_timed_out=advance is None if waiting_response == "slash" else None,
+        pm_completed=pm_hit and advance == "space",
         lexical_response_key=str(lexical_response or ""),
-        lexical_rt=lexical.get_state("rt", None),
+        lexical_rt=lexical.get_state("rt", None) if lexical_response else None,
         ongoing_correct=ongoing_correct,
         waiting_response_key=str(waiting_response or ""),
-        waiting_rt=waiting.get_state("rt", None),
+        waiting_rt=waiting.get_state("rt", None) if waiting_response else None,
         pm_required=pm_required,
         pm_hit=pm_hit,
         pm_miss=pm_miss,

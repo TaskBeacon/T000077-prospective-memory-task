@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Unreleased (2026-12-13)
+
+The export contains ten practice trials and three blocks of 105 trials. Short tests use six practice trials and three blocks of 16. trial_index is zero-based and trial_index_in_block is one-based. A slash on a target counts as pm_hit independently of the lexical decision. pm_completed additionally requires SPACE. continue_timed_out is missing when the slash was not pressed. Short-test sampling matches Python even for sparse samples.
+
+
 ## [v0.1.0] - 2026-07-27
 
 ### Added

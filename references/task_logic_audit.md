@@ -106,7 +106,7 @@ before `run_trial()` from a stable task/block seed.
   waiting timeout `43`.
 - Practice feedback `50`; distractor onset `60`; instruction/intention onset `70-72`.
 
-Onset, response, and timeout triggers flow through `StimUnit` public APIs.
+Trial markers use StimUnit. Instruction screens use win.callOnFlip with the trigger runtime because desktop wait_and_continue lacks an onset argument.
 
 ## 7. Architecture Decisions (Auditability)
 
@@ -136,3 +136,7 @@ Onset, response, and timeout triggers flow through `StimUnit` public APIs.
 | Use a 10-second waiting safety window | inferred | The paper describes participant-paced advancement but no timeout; 10 seconds is a conservative operational bound. | SRC001 |
 | Reuse an audited filler pool across blocks | inferred | The paper does not publish the full 105-item lists; target identity, lexicality ratio, uppercase format, and fixed positions remain exact. | SRC001 |
 | Present Chinese instructions while retaining English lexical stimuli | adapted | User-facing default is Chinese, but English word/nonword judgments and the `TOR` cue must remain English to preserve the protocol. | SRC001 |
+
+## Audit update (2026-12-13)
+
+The export contains ten practice trials and three blocks of 105 trials. Short tests use six practice trials and three blocks of 16. trial_index is zero-based and trial_index_in_block is one-based. A slash on a target counts as pm_hit independently of the lexical decision. pm_completed additionally requires SPACE. continue_timed_out is missing when the slash was not pressed. Short-test sampling matches Python even for sparse samples.

@@ -66,16 +66,10 @@ def _run_block(
     )
 
 
-def _show_screen(name, win, kb, bank, triggers, *, terminate=False):
-    (
-        StimUnit(name, win, kb, runtime=triggers)
-        .add_stim(bank.get(name))
-        .wait_and_continue(terminate=terminate)
-    )
-
-
-def _show_intention(block_type, win, kb, bank, triggers):
-    name = f"{block_type}_instruction"
+def _show_screen(name, win, kb, bank, triggers, *, onset=None):
+    # wait_and_continue has no onset_trigger parameter in desktop PsyFlow.
+    if onset is not None:
+        win.callOnFlip(triggers.send, onset)
     (
         StimUnit(name, win, kb, runtime=triggers)
         .add_stim(bank.get(name))
@@ -113,13 +107,13 @@ def run(options):
 
         settings = TaskSettings.from_dict(config["task_config"])
         settings.add_subinfo(subject)
+        settings.run_mode = options.mode
         if output_dir is not None:
             settings.save_path = str(output_dir)
-        if options.mode == "qa" and output_dir is not None:
             output_dir.mkdir(parents=True, exist_ok=True)
-            settings.res_file = str(output_dir / "qa_trace.csv")
-            settings.log_file = str(output_dir / "qa_psychopy.log")
-            settings.json_file = str(output_dir / "qa_settings.json")
+            settings.res_file = str(output_dir / f"{options.mode}_trace.csv")
+            settings.log_file = str(output_dir / f"{options.mode}_psychopy.log")
+            settings.json_file = str(output_dir / f"{options.mode}_settings.json")
 
         settings.triggers = config["trigger_config"]
         triggers = (
@@ -132,7 +126,7 @@ def run(options):
         settings.save_to_json()
         triggers.send(settings.triggers.get("experiment_start"))
 
-        _show_screen("instruction", win, kb, bank, triggers)
+        _show_screen("instruction", win, kb, bank, triggers, onset=settings.triggers["instruction"])
         seed = int(settings.random_seed)
         rows = []
 
@@ -180,7 +174,8 @@ def run(options):
         order = pm_order(subject.get("subject_id"), seed)
         target_positions = [int(value) for value in settings.target_positions]
         for order_index, block_type in enumerate(order, start=1):
-            _show_intention(block_type, win, kb, bank, triggers)
+            name = f"{block_type}_instruction"
+            _show_screen(name, win, kb, bank, triggers, onset=settings.triggers[name])
             _show_distractor(settings, win, kb, bank, triggers)
             _run_block(
                 block_name=block_type,

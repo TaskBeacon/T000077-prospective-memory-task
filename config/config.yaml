@@ -101,7 +101,7 @@ stimuli:
   good_bye:
     type: text
     font: SimHei
-    text: "任务完成\n\n单词判断正确率：{lexical_accuracy}\n精确目标完成率：{focal_pm}\n字母组合目标完成率：{nonfocal_pm}\n\n感谢参与。按空格键退出。"
+    text: "任务完成\n\n单词判断正确率：{lexical_accuracy}\n精确目标命中率：{focal_pm}\n字母组合目标命中率：{nonfocal_pm}\n\n感谢参与。按空格键退出。"
     color: "#20252b"
     height: 0.58
     wrapWidth: 24

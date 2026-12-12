@@ -59,7 +59,9 @@ def _load_pool(root: Path, phase: str) -> tuple[list[str], list[str]]:
     ]
     if not words or not nonwords:
         raise ValueError(f"Stimulus pool is empty or invalid: {path}")
-    if any("TOR" in word or word == FOCAL_TARGET for word in words):
+    if len(set(words + nonwords)) != len(words + nonwords):
+        raise ValueError("Duplicate filler")
+    if any("TOR" in word or word == FOCAL_TARGET for word in words + nonwords):
         raise ValueError("Filler word pool must exclude PACKET and words containing TOR")
     return words, nonwords
 
@@ -94,6 +96,8 @@ def build_plans(
     if count < 2:
         raise ValueError("Each block requires at least two trials")
     positions = sorted({int(value) for value in target_positions})
+    if len(positions) != len(target_positions):
+        raise ValueError("Duplicate target position")
     if any(value < 1 or value > count for value in positions):
         raise ValueError("Target positions must be one-based indices inside the block")
     if block_type == "baseline" and positions:
